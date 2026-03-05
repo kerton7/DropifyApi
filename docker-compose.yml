@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: my_database
+    ports:
+      - "5432:5432"
+
+  chrome:
+    image: selenium/standalone-chrome:latest
+    container_name: selenium-chrome
+    shm_size: 2gb  # Chrome'un çökmemesi için önemli
+    ports:
+      - "4444:4444"
+
+  app:
+    build: .
+    container_name: spring-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - chrome
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/my_database
+      SELENIUM_REMOTE_URL: http://chrome:4444/wd/hub
